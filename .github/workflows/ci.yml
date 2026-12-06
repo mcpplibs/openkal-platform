@@ -252,6 +252,10 @@ jobs:
           mcpp run ${{ matrix.host }} -- one two | tee run.log
           grep -q "hosted ok: hosted" run.log || { echo "::error::the hosted program's output"; exit 1; }
           grep -q "hosted args: 3 two" run.log || { echo "::error::the hosted program's arguments"; exit 1; }
+          # EVERY ARGUMENT (0.32.2, openkal-musl 0.30.5): the C library gave
+          # `main' the first 255 of a longer start, without a word.
+          mcpp run ${{ matrix.host }} -- $(seq 1000) | tee many.log
+          grep -q "hosted args: 1001 1000" many.log || { echo "::error::a thousand arguments did not all arrive"; exit 1; }
 
       - name: A build program as an ok image (the host graph)
         working-directory: checks/host-graph
@@ -354,6 +358,9 @@ jobs:
       - name: The specification's conformance suite
         run: |
           set -euo pipefail
+          # The runner image's package lists name versions the archive has since
+          # replaced (qemu-user-static: 404), so they are read again first.
+          sudo apt-get update -qq > /dev/null
           sudo apt-get install -y -qq qemu-user-static > /dev/null
           [ -e /proc/sys/fs/binfmt_misc/qemu-riscv64 ] \
             || { echo "::error::the translator is not registered for riscv64 executables"; exit 1; }
@@ -366,7 +373,6 @@ jobs:
           # private session bus with a scratch gnome-keyring (openkal-linux's
           # tools/scratch-secret-service.sh), so the D-Bus client of this row is
           # examined end to end.
-          sudo apt-get update -qq > /dev/null
           sudo apt-get install -y -qq dbus-daemon gnome-keyring > /dev/null
           eval "$(bash .impl/tools/scratch-secret-service.sh start "$RUNNER_TEMP/secret-service")"
           export OPENKAL_CONFORMANCE_SECRET=1

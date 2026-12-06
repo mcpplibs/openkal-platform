@@ -194,7 +194,7 @@ builds and runs a hosted program there and the specification's conformance suite
 through the platform.
 
 Platform 0.32.2 is a patch of the group: the openkal 0.26.1 and 0.26.2 family,
-openkal-image 0.7.4 and openkal-musl 0.30.4. openkal 0.26.2 adds the optional
+openkal-image 0.7.4 and openkal-musl 0.30.5. openkal 0.26.2 adds the optional
 interface `openkal.secret`, a secret the environment keeps for the user the
 program runs as, named by a service and an account and kept by the system's
 store: openkal-linux 0.27.4 through the Secret Service of the session's bus,
@@ -209,7 +209,12 @@ given (clause 7.17), in openkal-linux 0.27.3, openkal-macos 0.24.2 and
 openkal-windows 0.23.2, which also names a started program as its starter
 spelled its directories. openkal-musl 0.30.4:
 `posix_spawn_file_actions_addclosefrom_np(&fa, 3)` starts a program with
-nothing beyond the three streams.
+nothing beyond the three streams; 0.30.5: `main` is given every argument and
+`environ` every variable a program was started with. The two were arrays of 256
+and 512 entries, and a program over the C library started with more was given
+the first 255 and 511 without a word, in every group of the openkal 0.26 family
+before this one (0.31.0 to 0.32.1; found through mcpplibs.os's hosted tests,
+which start a program with 2004 arguments).
 
 Platform 0.31.3 is a patch of the group with one member. openkal-image 0.7.3:
 okrun's command line is a function of the runner (`okrun_main`), and the
