@@ -197,6 +197,16 @@ jobs:
           OKRUN_PLACE=0 "$okrun" "$image" one two | tee anywhere.log
           grep -q "image ok: 3 args" anywhere.log || { echo "::error::the image placed anywhere"; exit 1; }
 
+      # WHAT A PROGRAM READS OF THE NETWORK (0.32.4): a name and `localhost'
+      # through the C library's resolver, and a bundle of roots under /etc/ssl
+      # --- on Windows the /etc openkal-windows 0.23.4 supplies, without which
+      # every name went to 127.0.0.1 and no root was found (mcpplibs/openkal#73).
+      - name: What a program reads of the network (0.32.4)
+        working-directory: checks/names
+        run: |
+          mcpp run --target '${{ matrix.arch }}-openkal' | tee names.log
+          grep -q "names ok: github.com [1-9]" names.log || { echo "::error::a name, localhost or the roots were not read"; exit 1; }
+
       - name: Debug relocations and the selected debuggee runner
         run: |
           py=python3; command -v python3 > /dev/null 2>&1 && python3 -c '' 2>/dev/null || py=python

@@ -12,7 +12,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-platform"
-version     = "0.32.3"
+version     = "0.32.4"
 description = "The platform of ok images (<arch>-openkal): their toolchain, C library and C++ run-time, tools, compile and link conventions, seal, runner and carrier, as one versioned statement mcpp reads."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
@@ -552,7 +552,10 @@ runner = { cmd = ["unshare", "-Ur", "{pkg:ibcs-us}/bin/ibcs-us", "{}"], hosts = 
 # and `environ' every variable a program was started with, where the first 255
 # and 511 were kept); 0.32.3, openkal-musl 0.30.6 (a program on macOS exports
 # nothing: a system framework's weak `operator new' had become the program's,
-# and ran the C library's `malloc' on a thread it never started). From 0.24.1
+# and ran the C library's `malloc' on a thread it never started); 0.32.4,
+# openkal-windows 0.23.4 (`/etc' among the preopens, written from the system's
+# name servers, hosts table and trust roots, which a C library reads there; the
+# runner and the carrier built over this group read it). From 0.24.1
 # the members name
 # one another by compatible ranges (`^0.28.0`) and this group chooses the
 # versions: mcpp 2026.11.7.1 resolves within it, and a fix of one member is that
@@ -562,7 +565,7 @@ runner = { cmd = ["unshare", "-Ur", "{pkg:ibcs-us}/bin/ibcs-us", "{}"], hosts = 
 openkal              = "0.26.2"
 openkal-linux        = "0.27.4"
 openkal-macos        = "0.24.3"
-openkal-windows      = "0.23.3"
+openkal-windows      = "0.23.4"
 openkal-freebsd      = "0.2.0"
 openkal-uefi         = "0.13.0"
 openkal-dos          = "0.3.0"

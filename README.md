@@ -193,6 +193,18 @@ A provider entry states the row's runner, qemu's user-mode translator
 builds and runs a hosted program there and the specification's conformance suite
 through the platform.
 
+Platform 0.32.4 is a patch of the group with one member, openkal-windows 0.23.4. A
+C library above openkal reads the name servers from `/etc/resolv.conf`, the hosts
+table from `/etc/hosts` and the roots from a bundle under `/etc/ssl`, and Windows
+keeps none of them there: a program of this platform on Windows sent every name to
+127.0.0.1 and found no root, so it reached no host where the same program reached
+every host on Linux and macOS (mcpplibs/openkal#73). openkal-windows 0.23.4
+supplies `/etc` among the preopens, `%LOCALAPPDATA%\openkal\etc`, written from the
+system's name servers, hosts table and trust roots; the runner and the carrier this
+group builds on Windows read it, and okrun 0.7.5's binaries are built over this
+group. `checks/names` resolves a name and `localhost` through the C library and
+reads a bundle of roots, on all four machines.
+
 Platform 0.32.3 is a patch of the group with one member, openkal-musl 0.30.6:
 a program of the hosted arrangement on macOS exports nothing. The loader
 coalesces weak definitions across images by name, so the program's C++

@@ -1,0 +1,10 @@
+# An ok image built over this platform that reads what a program reads of the
+# network (0.32.4): a name through the C library's resolver --- /etc/resolv.conf
+# and /etc/hosts --- and a bundle of roots under /etc/ssl. On Windows they are the
+# directory openkal-windows 0.23.4 supplies as /etc (mcpplibs/openkal#73).
+[package]
+name    = "names"
+version = "0.1.0"
+
+[target.'cfg(os = "openkal")']
+platform = { path = "../.." }
