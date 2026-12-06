@@ -193,6 +193,16 @@ A provider entry states the row's runner, qemu's user-mode translator
 builds and runs a hosted program there and the specification's conformance suite
 through the platform.
 
+Platform 0.32.3 is a patch of the group with one member, openkal-musl 0.30.6:
+a program of the hosted arrangement on macOS exports nothing. The loader
+coalesces weak definitions across images by name, so the program's C++
+`operator new` had become the one a system framework called; Security.framework,
+which openkal-macos loads for `openkal.secret`, allocated through it on a
+dispatch worker, into the C library's `malloc` on a thread the C library never
+started, and the program ended. A program of 0.32.2 on macOS that reaches the
+keychain (okrun 0.7.4 built over it among them) ends that way; this group's does
+not. The hosted check on macOS asserts the program exports nothing.
+
 Platform 0.32.2 is a patch of the group: the openkal 0.26.1 and 0.26.2 family,
 openkal-image 0.7.4 and openkal-musl 0.30.5. openkal 0.26.2 adds the optional
 interface `openkal.secret`, a secret the environment keeps for the user the
