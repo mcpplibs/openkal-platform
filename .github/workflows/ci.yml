@@ -256,6 +256,14 @@ jobs:
           # `main' the first 255 of a longer start, without a word.
           mcpp run ${{ matrix.host }} -- $(seq 1000) | tee many.log
           grep -q "hosted args: 1001 1000" many.log || { echo "::error::a thousand arguments did not all arrive"; exit 1; }
+          # NOTHING EXPORTED ON macOS (0.32.3, openkal-musl 0.30.6): a system
+          # framework's weak `operator new' had become the program's.
+          if [ "$RUNNER_OS" = macOS ]; then
+            p=$(find target -path '*bin/hosted' -type f | head -1)
+            n=$(nm -gU "$p" | wc -l | tr -d ' ')
+            echo "$p exports $n names"
+            [ "$n" = 0 ] || { nm -gU "$p" | head -20; echo "::error::the hosted program exports $n names"; exit 1; }
+          fi
 
       - name: A build program as an ok image (the host graph)
         working-directory: checks/host-graph
