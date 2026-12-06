@@ -302,10 +302,22 @@ jobs:
           git clone --quiet --depth 1 --branch "$spec" https://github.com/mcpplibs/openkal.git .spec
           git clone --quiet --depth 1 --branch "$impl" https://github.com/mcpplibs/openkal-linux.git .impl
           # The platform serves the row mcpp registers as planned (mcpp 2026.11.14.1+).
-          bash .spec/tools/run-conformance.sh openkal-linux .impl full,optional \
+          # openkal.secret (0.32.2): the suite writes into the store it is given only
+          # with OPENKAL_CONFORMANCE_SECRET=1, and this one is the run's own, a
+          # private session bus with a scratch gnome-keyring (openkal-linux's
+          # tools/scratch-secret-service.sh), so the D-Bus client of this row is
+          # examined end to end.
+          sudo apt-get update -qq > /dev/null
+          sudo apt-get install -y -qq dbus-daemon gnome-keyring > /dev/null
+          eval "$(bash .impl/tools/scratch-secret-service.sh start "$RUNNER_TEMP/secret-service")"
+          export OPENKAL_CONFORMANCE_SECRET=1
+          bash .spec/tools/run-conformance.sh openkal-linux .impl full,optional,secret \
             --target i686-linux-musl --platform "path:$GITHUB_WORKSPACE" | tee conformance.log
           grep -qE '^observations: [0-9]+ held, 0 did not hold' conformance.log \
             || { echo "::error::an observation did not hold on i686-linux-musl"; exit 1; }
+          if grep -E '^  not observed \[behaviour\] (openkal\.secret|the operations upon a store|the round trips through the store) ' conformance.log; then
+            echo "::error::openkal.secret was not examined on i686-linux-musl"; exit 1
+          fi
 
   # Linux's riscv64 row (0.32.1): openkal-linux's riscv64 layer beneath the
   # family, built here and run under qemu's user-mode translator --- the hosted
@@ -349,10 +361,22 @@ jobs:
           impl=$(sed -n 's/^openkal-linux *= *"\(.*\)"/\1/p' mcpp.toml | head -1)
           git clone --quiet --depth 1 --branch "$spec" https://github.com/mcpplibs/openkal.git .spec
           git clone --quiet --depth 1 --branch "$impl" https://github.com/mcpplibs/openkal-linux.git .impl
-          bash .spec/tools/run-conformance.sh openkal-linux .impl full,optional \
+          # openkal.secret (0.32.2): the suite writes into the store it is given only
+          # with OPENKAL_CONFORMANCE_SECRET=1, and this one is the run's own, a
+          # private session bus with a scratch gnome-keyring (openkal-linux's
+          # tools/scratch-secret-service.sh), so the D-Bus client of this row is
+          # examined end to end.
+          sudo apt-get update -qq > /dev/null
+          sudo apt-get install -y -qq dbus-daemon gnome-keyring > /dev/null
+          eval "$(bash .impl/tools/scratch-secret-service.sh start "$RUNNER_TEMP/secret-service")"
+          export OPENKAL_CONFORMANCE_SECRET=1
+          bash .spec/tools/run-conformance.sh openkal-linux .impl full,optional,secret \
             --target riscv64-linux-musl --platform "path:$GITHUB_WORKSPACE" | tee conformance.log
           grep -qE '^observations: [0-9]+ held, 0 did not hold' conformance.log \
             || { echo "::error::an observation did not hold on riscv64-linux-musl"; exit 1; }
+          if grep -E '^  not observed \[behaviour\] (openkal\.secret|the operations upon a store|the round trips through the store) ' conformance.log; then
+            echo "::error::openkal.secret was not examined on riscv64-linux-musl"; exit 1
+          fi
 
   uefi:
     needs: resolves
