@@ -193,6 +193,29 @@ A provider entry states the row's runner, qemu's user-mode translator
 builds and runs a hosted program there and the specification's conformance suite
 through the platform.
 
+Platform 0.32.2 is a patch of the group: the openkal 0.26.1 and 0.26.2 family,
+openkal-image 0.7.4 and openkal-musl 0.30.5. openkal 0.26.2 adds the optional
+interface `openkal.secret`, a secret the environment keeps for the user the
+program runs as, named by a service and an account and kept by the system's
+store: openkal-linux 0.27.4 through the Secret Service of the session's bus,
+openkal-macos 0.24.3 through the keychain (its tool, `/usr/bin/security`, so an
+item is not bound to the program that made it), openkal-windows 0.23.3 through
+Credential Manager. Nothing waits for a person: a locked store answers
+`kal_err_again`. openkal-image 0.7.4: the runner binds the interface, so an
+image that imports `kal_secret_*` weakly reaches the store through okrun, and
+an image run by an older runner finds the imports absent. openkal 0.26.1: a
+start that states no preference about cost leaves the environment as it was
+given (clause 7.17), in openkal-linux 0.27.3, openkal-macos 0.24.2 and
+openkal-windows 0.23.2, which also names a started program as its starter
+spelled its directories. openkal-musl 0.30.4:
+`posix_spawn_file_actions_addclosefrom_np(&fa, 3)` starts a program with
+nothing beyond the three streams; 0.30.5: `main` is given every argument and
+`environ` every variable a program was started with. The two were arrays of 256
+and 512 entries, and a program over the C library started with more was given
+the first 255 and 511 without a word, in every group of the openkal 0.26 family
+before this one (0.31.0 to 0.32.1; found through mcpplibs.os's hosted tests,
+which start a program with 2004 arguments).
+
 Platform 0.31.3 is a patch of the group with one member. openkal-image 0.7.3:
 okrun's command line is a function of the runner (`okrun_main`), and the
 carrier, as a package's runner, is that function, so it names itself the
@@ -565,7 +588,7 @@ previous patch's.
 |---|---|
 | `mcpp test` | the test image runs on the machine's architecture; the other architecture is built |
 | `checks/image` | a project without declarations builds, runs and packs (M2 and M3) |
-| `checks/hosted` | the hosted arrangement runs on Linux, macOS and Windows; on Linux x86_64 also as `i686-linux-musl` and, under qemu-user, `riscv64-linux-musl`, each with the specification's conformance suite |
+| `checks/hosted` | the hosted arrangement runs on Linux, macOS and Windows; on Linux x86_64 also as `i686-linux-musl` and, under qemu-user, `riscv64-linux-musl`, each with the specification's conformance suite, `secret` included over a private session bus and a scratch gnome-keyring (0.32.2) |
 | `checks/host-graph` | a build program runs as an ok image |
 | `checks/snapshot` | a C++ program starts from a snapshot of its initialisers, and a start whose named value differs does not |
 | `checks/i386` | an ok image of i386 is built in both modes, checked by okld and run by okrun built for i686-linux-musl; packed with `--systems dos-i686`, it runs as a DOS program |
