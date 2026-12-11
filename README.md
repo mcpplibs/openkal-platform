@@ -193,6 +193,23 @@ A provider entry states the row's runner, qemu's user-mode translator
 builds and runs a hosted program there and the specification's conformance suite
 through the platform.
 
+Platform 0.32.5 is a patch of the group: the openkal 0.26.3 family and
+openkal-image 0.7.7. openkal 0.26.3 adds the optional interface `openkal.channel`
+(a pair of endpoints whose messages carry bytes and handles, an end reaching a
+started program where a stream goes, and a channel reached by a name in a
+directory), `KAL_PROCESS_PROP_UNIT_HELD`, a unit in the terminal's foreground and a
+start without a controlling terminal: openkal-linux 0.27.5 (`SOCK_SEQPACKET` and
+`SCM_RIGHTS`), openkal-macos 0.24.4 (local stream sockets with framing of its own)
+and openkal-windows 0.23.5 (message-mode pipes, a handle taken out of the sender;
+it claims `UNIT_HELD`). okrun 0.7.7 binds the channel where the implementation
+provides it, so an image built for this platform imports it, weakly or not, and
+the runner and the carrier this group builds have it. The implementations of this
+group that are of 0.26.2 (openkal-freebsd 0.2.0, openkal-dos 0.3.0) provide
+openkal.process without `kal_process_job_foreground`, which 0.26.3 added to it, and
+conform (openkal clause 8): okrun 0.7.7 binds an operation a patch added where the
+implementation defines it and answers it `kal_err_not_supported` where it does
+not, so the runner for FreeBSD and the DOS carrier link (0.7.6 did not).
+
 Platform 0.32.4 is a patch of the group with one member, openkal-windows 0.23.4. A
 C library above openkal reads the name servers from `/etc/resolv.conf`, the hosts
 table from `/etc/hosts` and the roots from a bundle under `/etc/ssl`, and Windows
