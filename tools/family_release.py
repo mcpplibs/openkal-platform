@@ -90,7 +90,7 @@ def fetch(url, binary=True):
 
 def urls(name, version):
     repo = REPOSITORY.get(name, name)
-    return (f"https://github.com/mcpplibs/{repo}/archive/refs/tags/{version}.tar.gz",
+    return (f"https://github.com/openkal-org/{repo}/archive/refs/tags/{version}.tar.gz",
             f"https://gitcode.com/mcpp-res/{repo}/releases/download/{version}/{repo}-{version}.tar.gz")
 
 
@@ -103,8 +103,20 @@ def listed(descriptor, version):
 PLATFORM = "openkal-platform"
 
 
+def named_by_branch():
+    """The family's packages the manifest names by a branch: the platform's form while the group it
+    states is being developed, before any member is released. A release names releases only."""
+    text = (ROOT / "mcpp.toml").read_text(encoding="utf-8")
+    return sorted(set(re.findall(r'git = "https://github\.com/openkal-org/([^"/]+)\.git", branch = "', text)))
+
+
 def check(members, review=False):
     rows, problems = [], 0
+    branches = named_by_branch()
+    if branches:
+        print(f"the manifest names {', '.join(branches)} by a branch: a release names releases only",
+              file=sys.stderr)
+        problems += 1
     digests = {}
     for name, version in members.items():
         github, gitcode = urls(name, version)
@@ -219,6 +231,11 @@ def visible(members, synced, xim=None):
     print("| member | version | in the index mcpp reads |\n|---|---|---|")
     for row in rows:
         print("| {} | {} | {} |".format(*row))
+    if missing and named_by_branch():
+        # The group being developed: its members are reached by their branches, and are indexed
+        # with the release (`check` refuses a release that names a branch).
+        print(f"unreleased, reached by their branches until the group is released: {', '.join(missing)}")
+        return 0
     if missing:
         print(f"the indexes mcpp reads lack {', '.join(missing)}: a member or a runner's package is "
               "indexed, and the index artifact published, before the platform that names it", file=sys.stderr)
@@ -233,7 +250,7 @@ def defects(members):
         if repo in seen:
             continue
         seen.add(repo)
-        text = fetch(f"https://api.github.com/repos/mcpplibs/{repo}/issues?state=open&per_page=100", binary=False)
+        text = fetch(f"https://api.github.com/repos/openkal-org/{repo}/issues?state=open&per_page=100", binary=False)
         if text is None:
             print(f"- {repo}: the issues could not be read")
             continue
