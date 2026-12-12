@@ -16,7 +16,7 @@ version     = "0.32.6"
 description = "The platform of ok images (<arch>-openkal): their toolchain, C library and C++ run-time, tools, compile and link conventions, seal, runner and carrier, as one versioned statement mcpp reads."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
-repo        = "https://github.com/mcpplibs/openkal-platform"
+repo        = "https://github.com/openkal-org/openkal-platform"
 # 2026.11.10.1: openkal-run (from 0.6.0) binds the interfaces its
 # implementation provides (MCPP_KERNEL_ABI_INTERFACES), and FreeBSD's rows are
 # built-in. 2026.11.9.1: openkal-run (from 0.5.4) states its openkal implementation as a
