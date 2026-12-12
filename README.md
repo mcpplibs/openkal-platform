@@ -193,6 +193,16 @@ A provider entry states the row's runner, qemu's user-mode translator
 builds and runs a hosted program there and the specification's conformance suite
 through the platform.
 
+Platform 0.32.6 is a patch of the group: the openkal 0.26.4 family. openkal
+0.26.4 adds a mode position of the stream a program writes, `KAL_TERM_PASS_OUTPUT`:
+what is written reaches the display as written, a line feed not made a carriage
+return and a line feed --- which a program that relays another terminal needs.
+openkal-linux 0.27.6 and openkal-macos 0.24.5 answer it with the kernel's output
+processing (`OPOST`) off; openkal-windows 0.23.6 with `DISABLE_NEWLINE_AUTO_RETURN`
+while the console interprets sequences. A position is what a patch may add: the
+group's other implementations, of 0.26.3 or earlier, read it as clear and conform
+(openkal clause 8), and the image's runner forwards the mode word unchanged.
+
 Platform 0.32.5 is a patch of the group: the openkal 0.26.3 family and
 openkal-image 0.7.7. openkal 0.26.3 adds the optional interface `openkal.channel`
 (a pair of endpoints whose messages carry bytes and handles, an end reaching a
