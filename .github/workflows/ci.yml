@@ -95,7 +95,10 @@ jobs:
           - { os: ubuntu-24.04,     arch: x86_64,  host: '' }
           - { os: ubuntu-24.04-arm, arch: aarch64, host: '' }
           - { os: macos-15,         arch: aarch64, host: '--target aarch64-macos' }
-          - { os: windows-2022,     arch: x86_64,  host: '--target x86_64-windows-gnu' }
+          # `legs`: the image targets tested. An i386 image on Windows would run under a runner
+          # built as a program of windows-i686, which mcpp builds no program for (it reports the
+          # leg not run, an error), so Windows tests its own architecture's image.
+          - { os: windows-2022,     arch: x86_64,  host: '--target x86_64-windows-gnu', legs: '--target x86_64-openkal' }
     defaults:
       run:
         shell: bash
@@ -143,7 +146,7 @@ jobs:
         env:
           MCPP_TOOL_BUILD_VERBOSE: '1'
         run: |
-          mcpp test -v 2>&1 | tee tests.log
+          mcpp test -v ${{ matrix.legs }} 2>&1 | tee tests.log
           grep -Eq "image_test .*ok" tests.log || { echo "::error::the test image did not run or did not pass"; exit 1; }
 
       - name: An ok image that declares nothing (run, the set's tree, self-contained, one target, single file, okb)
@@ -321,8 +324,11 @@ jobs:
           set -euo pipefail
           spec=$(sed -n 's/^openkal *= *"\(.*\)"/\1/p' mcpp.toml | head -1)
           impl=$(sed -n 's/^openkal-linux *= *"\(.*\)"/\1/p' mcpp.toml | head -1)
-          git clone --quiet --depth 1 --branch "$spec" https://github.com/openkal-org/openkal.git .spec
-          git clone --quiet --depth 1 --branch "$impl" https://github.com/openkal-org/openkal-linux.git .impl
+          # A member at its released tag; before the release, the branch of this run's name (the family's
+          # changes are reviewed together on one branch name, as the manifest's git dependencies are).
+          family_ref() { if git ls-remote --exit-code --tags "https://github.com/openkal-org/$1.git" "$2" >/dev/null 2>&1; then echo "$2"; else echo "${{ github.head_ref || github.ref_name }}"; fi; }
+          git clone --quiet --depth 1 --branch "$(family_ref openkal "$spec")" https://github.com/openkal-org/openkal.git .spec
+          git clone --quiet --depth 1 --branch "$(family_ref openkal-linux "$impl")" https://github.com/openkal-org/openkal-linux.git .impl
           # The platform serves the row mcpp registers as planned (mcpp 2026.11.14.1+).
           # openkal.secret (0.32.2): the suite writes into the store it is given only
           # with OPENKAL_CONFORMANCE_SECRET=1, and this one is the run's own, a
@@ -384,8 +390,11 @@ jobs:
             || { echo "::error::the translator is not registered for riscv64 executables"; exit 1; }
           spec=$(sed -n 's/^openkal *= *"\(.*\)"/\1/p' mcpp.toml | head -1)
           impl=$(sed -n 's/^openkal-linux *= *"\(.*\)"/\1/p' mcpp.toml | head -1)
-          git clone --quiet --depth 1 --branch "$spec" https://github.com/openkal-org/openkal.git .spec
-          git clone --quiet --depth 1 --branch "$impl" https://github.com/openkal-org/openkal-linux.git .impl
+          # A member at its released tag; before the release, the branch of this run's name (the family's
+          # changes are reviewed together on one branch name, as the manifest's git dependencies are).
+          family_ref() { if git ls-remote --exit-code --tags "https://github.com/openkal-org/$1.git" "$2" >/dev/null 2>&1; then echo "$2"; else echo "${{ github.head_ref || github.ref_name }}"; fi; }
+          git clone --quiet --depth 1 --branch "$(family_ref openkal "$spec")" https://github.com/openkal-org/openkal.git .spec
+          git clone --quiet --depth 1 --branch "$(family_ref openkal-linux "$impl")" https://github.com/openkal-org/openkal-linux.git .impl
           # openkal.secret (0.32.2): the suite writes into the store it is given only
           # with OPENKAL_CONFORMANCE_SECRET=1, and this one is the run's own, a
           # private session bus with a scratch gnome-keyring (openkal-linux's
@@ -511,7 +520,10 @@ jobs:
       - name: okrun for i686-linux-musl
         run: |
           tag=$(sed -n 's/^openkal-tools *= *"\(.*\)"/\1/p' mcpp.toml | head -1)
-          git clone --quiet --depth 1 --branch "$tag" https://github.com/openkal-org/openkal-image.git "$RUNNER_TEMP/oi"
+          # A member at its released tag; before the release, the branch of this run's name (the family's
+          # changes are reviewed together on one branch name, as the manifest's git dependencies are).
+          family_ref() { if git ls-remote --exit-code --tags "https://github.com/openkal-org/$1.git" "$2" >/dev/null 2>&1; then echo "$2"; else echo "${{ github.head_ref || github.ref_name }}"; fi; }
+          git clone --quiet --depth 1 --branch "$(family_ref openkal-image "$tag")" https://github.com/openkal-org/openkal-image.git "$RUNNER_TEMP/oi"
           printf '\n[target.i686-linux-musl]\nplatform = { path = "%s" }\ntoolchain = "llvm@23.1.3"\n' "$GITHUB_WORKSPACE" >> "$RUNNER_TEMP/oi/tools/mcpp.toml"
           (cd "$RUNNER_TEMP/oi/tools" && mcpp build --release --target i686-linux-musl)
           okrun=$(find "$RUNNER_TEMP/oi/target/i686-linux-musl" -path '*bin/openkal-tools/okrun' -type f | head -1)
@@ -732,7 +744,10 @@ jobs:
           (cd checks/image && mcpp build --target x86_64-openkal)
           cp "$(find checks/image/target -path '*x86_64-openkal*' -path '*bin*' -name image.oke -type f | head -1)" .fb/image.oke
           tag=$(sed -n 's/^openkal-tools *= *"\(.*\)"/\1/p' mcpp.toml | head -1)
-          git clone --quiet --depth 1 --branch "$tag" https://github.com/openkal-org/openkal-image.git "$RUNNER_TEMP/oi"
+          # A member at its released tag; before the release, the branch of this run's name (the family's
+          # changes are reviewed together on one branch name, as the manifest's git dependencies are).
+          family_ref() { if git ls-remote --exit-code --tags "https://github.com/openkal-org/$1.git" "$2" >/dev/null 2>&1; then echo "$2"; else echo "${{ github.head_ref || github.ref_name }}"; fi; }
+          git clone --quiet --depth 1 --branch "$(family_ref openkal-image "$tag")" https://github.com/openkal-org/openkal-image.git "$RUNNER_TEMP/oi"
           printf '\n[target.x86_64-freebsd-musl]\nplatform = { path = "%s" }\ntoolchain = "llvm@23.1.3"\n' "$GITHUB_WORKSPACE" >> "$RUNNER_TEMP/oi/tools/mcpp.toml"
           (cd "$RUNNER_TEMP/oi/tools" && mcpp build --release --target x86_64-freebsd-musl)
           cp "$(find "$RUNNER_TEMP/oi/target/x86_64-freebsd-musl" -path '*bin/openkal-tools/okrun' -type f | head -1)" .fb/okrun
