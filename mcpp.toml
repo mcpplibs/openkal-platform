@@ -28,8 +28,10 @@ repo        = "https://github.com/openkal-org/openkal-platform"
 # rows below need no toolchain named by the project. 2026.11.16.1 (0.29.0): a
 # runner's `enabled', which every runner here that boots a machine states.
 # 2026.11.17.1 (0.30.0): a platform package states a system (`[[platform.system]]'),
-# which the System V row's is.
-mcpp        = ">=2026.11.17.1"
+# which the System V row's is. 2026.12.13.1 (0.33.0): openkal 0.27, whose build program
+# reads the build through the engine's interface, states it; the platform states it too, so an
+# older engine is refused naming the platform rather than a member of its group.
+mcpp        = ">=2026.12.13.1"
 
 [platform]
 # `i686-openkal` (0.28.0): the image of the thirty-two bit class, i386 (openkal
