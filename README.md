@@ -48,7 +48,8 @@ The build flags (hardening, TLS, sections), the link and the seal are in
 member to it. 0.33.0 is the openkal 0.27.1 family: openkal-linux 0.28.1, openkal-macos 0.25.1,
 openkal-windows 0.24.1, openkal-freebsd 0.3.1 (with `openkal.event`), openkal-musl 0.31.0,
 openkal-llvm-runtime 0.22.0 and openkal-image 0.8.0. 0.33.1 moves openkal-llvm-runtime to 0.22.1,
-in which either separator separates beneath a volume, as the C library reads it. The group is
+in which either separator separates beneath a volume, as the C library reads it; 0.33.2 moves it to
+0.22.2, in which the normal form of such a name writes its root directory as `/`. The group is
 released as one index change (`tools/family_release.py`).
 
 ## Checks
