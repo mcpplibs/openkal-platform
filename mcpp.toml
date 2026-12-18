@@ -12,7 +12,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-platform"
-version     = "0.33.2"
+version     = "0.33.3"
 description = "The platform of ok images (<arch>-openkal): their toolchain, C library and C++ run-time, tools, compile and link conventions, seal, runner and carrier, as one versioned statement mcpp reads."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
@@ -57,11 +57,15 @@ toolchain = "llvm@23.1.3"
 # a system's runner as the row the platform defines for it). `macos-x86_64`
 # (0.29.0): openkal-macos 0.23.4 links the x86_64 release build (N28);
 # `linux-i686` (0.29.0): the runner for an i386 image on a 32-bit Linux
-# machine, built as the platform's `i686-linux-musl`.
-runner    = { cmd = ["okrun", "{}"], host = "same-arch", hosts = ["linux-x86_64", "linux-aarch64", "linux-i686", "macos-aarch64", "macos-x86_64", "windows-x86_64", "freebsd-x86_64", "freebsd-aarch64", "uefi-x86_64", "dos-i686"], built-as = { "freebsd-x86_64" = "x86_64-freebsd-musl", "freebsd-aarch64" = "aarch64-freebsd-musl", "linux-i686" = "i686-linux-musl" } }
+# machine, built as the platform's `i686-linux-musl`. `argv0` (0.33.3): the
+# words that tell the image the name it was started under, which a package's
+# launcher places after the runner's program (mcpp#1090; an mcpp before the
+# release that reads the key names it and ignores it, and starts the runner as
+# before).
+runner    = { cmd = ["okrun", "{}"], argv0 = ["--argv0={}"], host = "same-arch", hosts = ["linux-x86_64", "linux-aarch64", "linux-i686", "macos-aarch64", "macos-x86_64", "windows-x86_64", "freebsd-x86_64", "freebsd-aarch64", "uefi-x86_64", "dos-i686"], built-as = { "freebsd-x86_64" = "x86_64-freebsd-musl", "freebsd-aarch64" = "aarch64-freebsd-musl", "linux-i686" = "i686-linux-musl" } }
 # `mcpp pack --mode self-contained`: a program of the packing machine that
 # carries the image in a section and runs it through libokrun (M3).
-carrier   = { package = "openkal-run@0.8.0", section = ".oke", main = "carrier/main.cpp" }
+carrier   = { package = "openkal-run@0.8.1", section = ".oke", main = "carrier/main.cpp" }
 # The `okb` package format (`mcpp pack --pkg-format okb`): the images of every
 # architecture as one file okrun runs (openkal-image docs/okb.md).
 plugin    = "build.mcpp"
@@ -82,9 +86,9 @@ c-abi            = { name = "openkal-musl", version = "0.31.0", default-features
 # order of a start's first executions, which a producer lays its code out by
 # and writes as the touch note).
 [platform.tools]
-okld   = "openkal-tools@0.8.0"
-okrun  = "openkal-tools@0.8.0"
-okprof = "openkal-tools@0.8.0"
+okld   = "openkal-tools@0.8.1"
+okrun  = "openkal-tools@0.8.1"
+okprof = "openkal-tools@0.8.1"
 # The seal of the DOS row (0.28.0): the stub of openkal-dos before an executable.
 okdos  = "openkal-dos-tools@0.3.0"
 
@@ -583,16 +587,16 @@ openkal-svr4         = "0.4.0"
 openkal-opensbi      = "0.11.0"
 openkal-musl         = "0.31.0"
 openkal-llvm-runtime = "0.22.2"
-openkal-ld           = "0.8.0"
-openkal-run          = "0.8.0"
-openkal-tools        = "0.8.0"
+openkal-ld           = "0.8.1"
+openkal-run          = "0.8.1"
+openkal-tools        = "0.8.1"
 
 # The plugin's tool, `okld bundle`, which writes the okb, and its library, the
 # provider of a package format (mcpp.plugins.platform). mcpp.plugins 0.29.0
 # builds on mcpplibs.os 0.4.14, over openkal 0.27: the plugin and the group
 # share one openkal in a build.
 [build-dependencies]
-openkal-tools = { version = "0.8.0", tools = ["okld"] }
+openkal-tools = { version = "0.8.1", tools = ["okld"] }
 
 [build-dependencies.mcpp]
 plugins = { version = "0.29.0", features = ["plugins-platform"], host-module = true }

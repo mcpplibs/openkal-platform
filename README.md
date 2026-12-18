@@ -49,7 +49,9 @@ member to it. 0.33.0 is the openkal 0.27.1 family: openkal-linux 0.28.1, openkal
 openkal-windows 0.24.1, openkal-freebsd 0.3.1 (with `openkal.event`), openkal-musl 0.31.0,
 openkal-llvm-runtime 0.22.0 and openkal-image 0.8.0. 0.33.1 moves openkal-llvm-runtime to 0.22.1,
 in which either separator separates beneath a volume, as the C library reads it; 0.33.2 moves it to
-0.22.2, in which the normal form of such a name writes its root directory as `/`. The group is
+0.22.2, in which the normal form of such a name writes its root directory as `/`. 0.33.3 moves
+openkal-image to 0.8.1, whose okrun starts what a name's launch record states, and its runner states
+`argv0`, so a package's launcher tells the image the name it was started under. The group is
 released as one index change (`tools/family_release.py`).
 
 ## Checks
